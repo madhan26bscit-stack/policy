@@ -26,3 +26,4 @@
 | Prompt 22 | Unit tests for `date_helpers` and `groupPolicyEntries` | 31–32 |
 | Prompt 23 | Startup loading indicator and full navigation flow | 33 |
 | Prompt 24 | `README.md` (5 sections) and `PROMPT_USAGE_REPORT.md` | 34–35 |
+| Prompt 25 | Web-only APK download button (`kIsWeb` + conditional import), `web/` shell, final docs | 36–40 |
