@@ -1,0 +1,43 @@
+name: Build PolicyVA Release APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Initialize Android & Web platforms
+        working-directory: policyVA-app
+        run: flutter create . --platforms=android,web
+
+      - name: Get dependencies
+        working-directory: policyVA-app
+        run: flutter pub get
+
+      - name: Build release APK
+        working-directory: policyVA-app
+        run: flutter build apk --release
+
+      - name: Rename APK
+        working-directory: policyVA-app
+        run: cp build/app/outputs/flutter-apk/app-release.apk policyVA-1.0.0.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: policyVA-1.0.0.apk
+          path: policyVA-app/policyVA-1.0.0.apk
