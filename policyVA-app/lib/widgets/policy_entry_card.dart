@@ -4,18 +4,32 @@ import '../theme/app_theme.dart';
 import '../utils/date_helpers.dart';
 import 'status_badge.dart';
 
-/// Card displaying a single policy acknowledgement log entry.
+/// Card displaying a single policy acknowledgement log entry with
+/// title, category badge, reference code, acknowledged-by info, due label,
+/// notes preview, status color helper, 44x44 toggle circle, tap-to-edit,
+/// and delete icon.
 class PolicyEntryCard extends StatelessWidget {
   final PolicyAcknowledgementLog entry;
   final VoidCallback? onTap;
   final VoidCallback? onToggleAcknowledge;
+  final VoidCallback? onDelete;
 
   const PolicyEntryCard({
     super.key,
     required this.entry,
     this.onTap,
     this.onToggleAcknowledge,
+    this.onDelete,
   });
+
+  static Color statusColor(AcknowledgementStatus status) {
+    return switch (status) {
+      AcknowledgementStatus.overdue => AppColors.statusRed,
+      AcknowledgementStatus.dueToday => AppColors.statusOrange,
+      AcknowledgementStatus.upcoming => AppColors.slate,
+      AcknowledgementStatus.acknowledged => AppColors.statusGreen,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,90 +37,137 @@ class PolicyEntryCard extends StatelessWidget {
       entry.timestamp,
       isCompleted: entry.isAcknowledged,
     );
+    final accentColor = statusColor(entry.status);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: accentColor.withValues(alpha: 0.35)),
+      ),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
+          padding: const EdgeInsets.all(14),
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
+              // 44x44 toggle circle
+              SizedBox(
+                width: 44,
+                height: 44,
+                child: IconButton(
+                  onPressed: onToggleAcknowledge,
+                  tooltip: entry.isAcknowledged
+                      ? 'Mark as unacknowledged'
+                      : 'Acknowledge policy',
+                  icon: Icon(
+                    entry.isAcknowledged
+                        ? Icons.check_circle
+                        : Icons.radio_button_unchecked,
+                    color: entry.isAcknowledged
+                        ? AppColors.statusGreen
+                        : accentColor,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          entry.policyTitle,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.navyDark,
+                        Expanded(
+                          child: Text(
+                            entry.policyTitle,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.navyDark,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(width: 8),
+                        StatusBadge(status: entry.status),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.navy.withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            entry.department,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.navy,
+                            ),
+                          ),
+                        ),
                         Text(
-                          '${entry.department} • ${entry.referenceCode}',
+                          entry.referenceCode,
                           style: const TextStyle(
                             fontSize: 12,
                             color: AppColors.slate,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  StatusBadge(status: entry.status),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Text(
-                entry.summary,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: AppColors.slateDark,
-                  height: 1.35,
+                    const SizedBox(height: 6),
+                    Text(
+                      entry.isAcknowledged
+                          ? 'Acknowledged • $dueLabel'
+                          : 'Pending acknowledgement • $dueLabel',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: accentColor,
+                      ),
+                    ),
+                    if (entry.notes.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        entry.notes,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.slateDark,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    dueLabel,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.slate,
+              if (onDelete != null)
+                SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: IconButton(
+                    onPressed: onDelete,
+                    tooltip: 'Delete entry',
+                    icon: const Icon(
+                      Icons.delete_outline,
+                      color: AppColors.statusRed,
                     ),
                   ),
-                  IconButton(
-                    onPressed: onToggleAcknowledge,
-                    tooltip: entry.isAcknowledged
-                        ? 'Mark as unacknowledged'
-                        : 'Acknowledge policy',
-                    constraints: const BoxConstraints(
-                      minWidth: 44,
-                      minHeight: 44,
-                    ),
-                    icon: Icon(
-                      entry.isAcknowledged
-                          ? Icons.check_circle
-                          : Icons.radio_button_unchecked,
-                      color: entry.isAcknowledged
-                          ? AppColors.statusGreen
-                          : AppColors.teal,
-                    ),
-                  ),
-                ],
-              ),
+                ),
             ],
           ),
         ),
