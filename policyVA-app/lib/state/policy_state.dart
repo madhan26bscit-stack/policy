@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../data/sample_acknowledgement_logs.dart';
 import '../models/policy_acknowledgement_log.dart';
 import '../utils/date_helpers.dart';
@@ -6,12 +8,61 @@ import '../utils/date_helpers.dart';
 /// Application state managing policy acknowledgement entries, search,
 /// status filters, CRUD operations, and summary counts.
 class PolicyState extends ChangeNotifier {
+  static const String storageKey = 'policyva_entries_v1';
+
   final List<PolicyAcknowledgementLog> _entries;
+  final SharedPreferences? _prefs;
   String _searchQuery = '';
   AcknowledgementStatus? _activeFilter;
 
-  PolicyState({List<PolicyAcknowledgementLog>? initialEntries})
-      : _entries = List.of(initialEntries ?? getSampleAcknowledgementLogs());
+  PolicyState({
+    List<PolicyAcknowledgementLog>? initialEntries,
+    SharedPreferences? prefs,
+  })  : _entries = List.of(initialEntries ?? getSampleAcknowledgementLogs()),
+        _prefs = prefs;
+
+  /// Loads persisted policy entries from SharedPreferences.
+  /// Falls back to sample entries if data is missing or corrupt.
+  Future<void> loadFromStorage() async {
+    final prefs = _prefs ?? await SharedPreferences.getInstance();
+    final raw = prefs.getString(storageKey);
+    if (raw == null || raw.isEmpty) {
+      await _saveToStorage(prefs);
+      return;
+    }
+
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) {
+        throw const FormatException('Expected a JSON list');
+      }
+      final loaded = decoded
+          .map((item) =>
+              PolicyAcknowledgementLog.fromJson(item as Map<String, dynamic>))
+          .toList();
+      _entries
+        ..clear()
+        ..addAll(loaded);
+      notifyListeners();
+    } catch (_) {
+      // Corrupt data: reset to sample entries and persist clean state.
+      _entries
+        ..clear()
+        ..addAll(getSampleAcknowledgementLogs());
+      await _saveToStorage(prefs);
+      notifyListeners();
+    }
+  }
+
+  Future<void> _saveToStorage([SharedPreferences? prefsOverride]) async {
+    try {
+      final prefs = prefsOverride ?? _prefs ?? await SharedPreferences.getInstance();
+      final encoded = jsonEncode(_entries.map((e) => e.toJson()).toList());
+      await prefs.setString(storageKey, encoded);
+    } catch (_) {
+      // Ignore storage write errors in non-initialized test environments.
+    }
+  }
 
   List<PolicyAcknowledgementLog> get entries => List.unmodifiable(_entries);
   String get searchQuery => _searchQuery;
@@ -57,6 +108,7 @@ class PolicyState extends ChangeNotifier {
 
   void addEntry(PolicyAcknowledgementLog entry) {
     _entries.insert(0, entry);
+    _saveToStorage();
     notifyListeners();
   }
 
@@ -64,11 +116,13 @@ class PolicyState extends ChangeNotifier {
     final index = _entries.indexWhere((e) => e.id == updated.id);
     if (index == -1) return;
     _entries[index] = updated;
+    _saveToStorage();
     notifyListeners();
   }
 
   void deleteEntry(String id) {
     _entries.removeWhere((e) => e.id == id);
+    _saveToStorage();
     notifyListeners();
   }
 
@@ -102,6 +156,7 @@ class PolicyState extends ChangeNotifier {
       timestamp: nextAcknowledged ? now : current.timestamp,
       notes: current.notes,
     );
+    _saveToStorage();
     notifyListeners();
   }
 }
