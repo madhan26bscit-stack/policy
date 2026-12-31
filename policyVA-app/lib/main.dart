@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'screens/policy_log_board_screen.dart';
+import 'screens/policy_reference_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'state/policy_state.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+  ]);
   final prefs = await SharedPreferences.getInstance();
   final policyState = PolicyState(prefs: prefs);
   await policyState.loadFromStorage();
@@ -22,12 +29,22 @@ class PolicyVAApp extends StatelessWidget {
       title: 'PolicyVA',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: Scaffold(
-        appBar: AppBar(
-          title: const Text('PolicyVA'),
-        ),
-        body: const Center(
-          child: Text('PolicyVA — Legal & Policy Assistant'),
+      home: Builder(
+        builder: (context) => WelcomeScreen(
+          onOpenPolicyLog: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => PolicyLogBoardScreen(policyState: policyState),
+              ),
+            );
+          },
+          onOpenPolicyReference: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => const PolicyReferenceScreen(),
+              ),
+            );
+          },
         ),
       ),
     );
