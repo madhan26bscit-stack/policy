@@ -84,10 +84,15 @@ class PolicyEntryCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             entry.policyTitle,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.navyDark,
+                              color: entry.isAcknowledged
+                                  ? AppColors.slateLight
+                                  : AppColors.navyDark,
+                              decoration: entry.isAcknowledged
+                                  ? TextDecoration.lineThrough
+                                  : TextDecoration.none,
                             ),
                           ),
                         ),
@@ -132,7 +137,7 @@ class PolicyEntryCard extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       entry.isAcknowledged
-                          ? 'Acknowledged • $dueLabel'
+                          ? 'AcknowledgedAt ${formatShortDueDate(entry.timestamp)} ${entry.timestamp.hour.toString().padLeft(2, '0')}:${entry.timestamp.minute.toString().padLeft(2, '0')}'
                           : 'Pending acknowledgement • $dueLabel',
                       style: TextStyle(
                         fontSize: 12,
