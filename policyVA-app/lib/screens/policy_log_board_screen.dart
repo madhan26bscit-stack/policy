@@ -19,6 +19,14 @@ class PolicyLogBoardScreen extends StatelessWidget {
     this.onEntryTap,
   });
 
+  void _toggleFilter(AcknowledgementStatus status) {
+    if (policyState.activeFilter == status) {
+      policyState.setFilter(null);
+    } else {
+      policyState.setFilter(status);
+    }
+  }
+
   String _formatToday(DateTime date) {
     const months = [
       'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -161,28 +169,28 @@ class PolicyLogBoardScreen extends StatelessWidget {
                       selected: policyState.activeFilter ==
                           AcknowledgementStatus.overdue,
                       onSelected: () =>
-                          policyState.setFilter(AcknowledgementStatus.overdue),
+                          _toggleFilter(AcknowledgementStatus.overdue),
                     ),
                     _FilterChipItem(
                       label: 'Today (${policyState.todayCount})',
                       selected: policyState.activeFilter ==
                           AcknowledgementStatus.dueToday,
                       onSelected: () =>
-                          policyState.setFilter(AcknowledgementStatus.dueToday),
+                          _toggleFilter(AcknowledgementStatus.dueToday),
                     ),
                     _FilterChipItem(
                       label: 'Upcoming (${policyState.upcomingCount})',
                       selected: policyState.activeFilter ==
                           AcknowledgementStatus.upcoming,
                       onSelected: () =>
-                          policyState.setFilter(AcknowledgementStatus.upcoming),
+                          _toggleFilter(AcknowledgementStatus.upcoming),
                     ),
                     _FilterChipItem(
                       label: 'Acknowledged ($ackCount)',
                       selected: policyState.activeFilter ==
                           AcknowledgementStatus.acknowledged,
-                      onSelected: () => policyState
-                          .setFilter(AcknowledgementStatus.acknowledged),
+                      onSelected: () =>
+                          _toggleFilter(AcknowledgementStatus.acknowledged),
                     ),
                   ],
                 ),
