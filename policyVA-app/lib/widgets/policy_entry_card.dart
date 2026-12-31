@@ -37,15 +37,32 @@ class PolicyEntryCard extends StatelessWidget {
       entry.timestamp,
       isCompleted: entry.isAcknowledged,
     );
-    final accentColor = statusColor(entry.status);
+    final overdue = isOverdue(
+      entry.timestamp,
+      isCompleted: entry.isAcknowledged,
+    );
+    final dueToday = !entry.isAcknowledged && isDueToday(entry.timestamp);
+    final effectiveStatus = entry.isAcknowledged
+        ? AcknowledgementStatus.acknowledged
+        : overdue
+            ? AcknowledgementStatus.overdue
+            : dueToday
+                ? AcknowledgementStatus.dueToday
+                : AcknowledgementStatus.upcoming;
+    final accentColor = statusColor(effectiveStatus);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: accentColor.withValues(alpha: 0.35)),
-      ),
-      child: InkWell(
+      clipBehavior: Clip.antiAlias,
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border(
+            left: BorderSide(color: accentColor, width: 4),
+          ),
+        ),
+        child: Opacity(
+          opacity: entry.isAcknowledged ? 0.72 : 1.0,
+          child: InkWell(
         onTap: onTap,
         onLongPress: onDelete,
         borderRadius: BorderRadius.circular(12),
@@ -97,7 +114,7 @@ class PolicyEntryCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        StatusBadge(status: entry.status),
+                        StatusBadge(status: effectiveStatus),
                       ],
                     ),
                     const SizedBox(height: 6),
@@ -176,6 +193,8 @@ class PolicyEntryCard extends StatelessWidget {
                 ),
             ],
           ),
+        ),
+      ),
         ),
       ),
     );
