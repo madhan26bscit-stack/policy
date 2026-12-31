@@ -23,3 +23,4 @@
 2. **State Management (`PolicyState`)**: `ChangeNotifier` managing entries, search query, status filters, counts, CRUD operations, and `SharedPreferences` persistence.
 3. **Date & Grouping Helpers (`date_helpers.dart`, `policy_grouping.dart`)**: Pure functions normalizing dates to start-of-day, ensuring completed entries are never overdue, and grouping/sorting entries.
 4. **UI Layer (`screens/`, `widgets/`)**: Legal navy/slate theme with teal/gold accents and green/orange/red status indicators.
+5. **Web & Android Release**: Conditional import (`apk_download_stub.dart` / `apk_download_web.dart`) powers the `kIsWeb` APK download button on `WelcomeScreen`. Run `flutter build apk --release`, copy to `web/policyVA-1.0.0.apk` and `apk/policyVA-1.0.0.apk`, then `flutter build web` and serve `build/web` on localhost.
