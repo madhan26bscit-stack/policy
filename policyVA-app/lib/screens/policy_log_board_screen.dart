@@ -197,32 +197,78 @@ class PolicyLogBoardScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Expanded(
-                child: entries.isEmpty
-                    ? const Center(
-                        child: Text(
-                          'No matching policy entries.',
-                          style: TextStyle(color: AppColors.slate),
+                child: RefreshIndicator(
+                  onRefresh: () async {
+                    await policyState.loadFromStorage();
+                  },
+                  child: entries.isEmpty
+                      ? ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.all(32),
+                          children: [
+                            const SizedBox(height: 48),
+                            const Icon(
+                              Icons.inbox_outlined,
+                              size: 56,
+                              color: AppColors.slateLight,
+                            ),
+                            const SizedBox(height: 16),
+                            const Text(
+                              'No matching policy entries.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.navyDark,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                              'Try clearing your filters or add a new policy entry.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColors.slate,
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            Center(
+                              child: ElevatedButton.icon(
+                                onPressed: () {
+                                  policyState.setSearchQuery('');
+                                  policyState.setFilter(null);
+                                },
+                                icon: const Icon(Icons.refresh),
+                                label: const Text('Reset Filters'),
+                              ),
+                            ),
+                          ],
+                        )
+                      : ListView.builder(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 88),
+                          itemCount: entries.length,
+                          itemBuilder: (context, index) {
+                            final entry = entries[index];
+                            return AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 220),
+                              child: PolicyEntryCard(
+                                key: ValueKey('${entry.id}-${entry.isAcknowledged}'),
+                                entry: entry,
+                                onTap: onEntryTap != null
+                                    ? () => onEntryTap!(entry)
+                                    : () => _openAddEdit(
+                                          context,
+                                          existingEntry: entry,
+                                        ),
+                                onToggleAcknowledge: () =>
+                                    policyState.toggleAcknowledgement(entry.id),
+                                onDelete: () => _confirmDelete(context, entry),
+                              ),
+                            );
+                          },
                         ),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 88),
-                        itemCount: entries.length,
-                        itemBuilder: (context, index) {
-                          final entry = entries[index];
-                          return PolicyEntryCard(
-                            entry: entry,
-                            onTap: onEntryTap != null
-                                ? () => onEntryTap!(entry)
-                                : () => _openAddEdit(
-                                      context,
-                                      existingEntry: entry,
-                                    ),
-                            onToggleAcknowledge: () =>
-                                policyState.toggleAcknowledgement(entry.id),
-                            onDelete: () => _confirmDelete(context, entry),
-                          );
-                        },
-                      ),
+                ),
               ),
             ],
           ),
