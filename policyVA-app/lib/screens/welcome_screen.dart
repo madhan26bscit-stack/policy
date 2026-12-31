@@ -1,5 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import '../utils/apk_download_stub.dart'
+    if (dart.library.html) '../utils/apk_download_web.dart';
 import '../widgets/policy_button.dart';
 
 /// Welcome screen for PolicyVA with app branding, tagline,
@@ -81,6 +84,18 @@ class WelcomeScreen extends StatelessWidget {
                     isSecondary: true,
                     onPressed: onOpenPolicyReference ?? () {},
                   ),
+                  if (kIsWeb) ...[
+                    const SizedBox(height: 12),
+                    PolicyButton(
+                      label: 'Download Android APK',
+                      icon: Icons.android_outlined,
+                      isSecondary: true,
+                      onPressed: () => downloadAndroidApk(
+                        'policyVA-1.0.0.apk',
+                        'policyVA-1.0.0.apk',
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
