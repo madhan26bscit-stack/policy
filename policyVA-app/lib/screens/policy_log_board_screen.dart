@@ -3,6 +3,7 @@ import '../models/policy_acknowledgement_log.dart';
 import '../state/policy_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/policy_entry_card.dart';
+import 'add_edit_entry_screen.dart';
 
 /// Main Policy Log Board screen showing today's date, acknowledgement summary,
 /// search bar, status filter chips, entry cards list, and a floating + button.
@@ -26,6 +27,55 @@ class PolicyLogBoardScreen extends StatelessWidget {
     return '${months[date.month - 1]} ${date.day}, ${date.year}';
   }
 
+  Future<void> _confirmDelete(
+    BuildContext context,
+    PolicyAcknowledgementLog entry,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete Policy Entry'),
+        content: Text(
+          'Are you sure you want to delete "${entry.policyTitle}"?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.statusRed),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      policyState.deleteEntry(entry.id);
+    }
+  }
+
+  void _openAddEdit(
+    BuildContext context, {
+    PolicyAcknowledgementLog? existingEntry,
+  }) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => AddEditEntryScreen(
+          existingEntry: existingEntry,
+          onSave: (entry) {
+            if (existingEntry != null) {
+              policyState.updateEntry(entry);
+            } else {
+              policyState.addEntry(entry);
+            }
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -41,7 +91,7 @@ class PolicyLogBoardScreen extends StatelessWidget {
             title: const Text('Policy Log'),
           ),
           floatingActionButton: FloatingActionButton(
-            onPressed: onAddEntry ?? () {},
+            onPressed: onAddEntry ?? () => _openAddEdit(context),
             backgroundColor: AppColors.teal,
             foregroundColor: Colors.white,
             child: const Icon(Icons.add),
@@ -155,9 +205,13 @@ class PolicyLogBoardScreen extends StatelessWidget {
                             entry: entry,
                             onTap: onEntryTap != null
                                 ? () => onEntryTap!(entry)
-                                : null,
+                                : () => _openAddEdit(
+                                      context,
+                                      existingEntry: entry,
+                                    ),
                             onToggleAcknowledge: () =>
                                 policyState.toggleAcknowledgement(entry.id),
+                            onDelete: () => _confirmDelete(context, entry),
                           );
                         },
                       ),
@@ -180,6 +234,55 @@ class _FilterChipItem extends StatelessWidget {
     required this.selected,
     required this.onSelected,
   });
+
+  Future<void> _confirmDelete(
+    BuildContext context,
+    PolicyAcknowledgementLog entry,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete Policy Entry'),
+        content: Text(
+          'Are you sure you want to delete "${entry.policyTitle}"?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.statusRed),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      policyState.deleteEntry(entry.id);
+    }
+  }
+
+  void _openAddEdit(
+    BuildContext context, {
+    PolicyAcknowledgementLog? existingEntry,
+  }) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => AddEditEntryScreen(
+          existingEntry: existingEntry,
+          onSave: (entry) {
+            if (existingEntry != null) {
+              policyState.updateEntry(entry);
+            } else {
+              policyState.addEntry(entry);
+            }
+          },
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
