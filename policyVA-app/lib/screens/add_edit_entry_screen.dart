@@ -42,6 +42,7 @@ class _AddEditEntryScreenState extends State<AddEditEntryScreen> {
   DateTime? _dueDate;
   String? _departmentError;
   String? _dueDateError;
+  bool _isSaving = false;
 
   bool get _isEditMode => widget.existingEntry != null;
 
@@ -93,6 +94,7 @@ class _AddEditEntryScreenState extends State<AddEditEntryScreen> {
   }
 
   void _handleSave() {
+    if (_isSaving) return;
     final formValid = _formKey.currentState?.validate() ?? false;
     final deptError = PolicyValidators.validateDepartment(_selectedDepartment);
     final dateError = PolicyValidators.validateDueDate(
@@ -138,6 +140,7 @@ class _AddEditEntryScreenState extends State<AddEditEntryScreen> {
       notes: _notesController.text.trim(),
     );
 
+    setState(() => _isSaving = true);
     widget.onSave(entry);
     Navigator.of(context).pop();
   }

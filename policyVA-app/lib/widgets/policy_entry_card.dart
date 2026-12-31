@@ -101,6 +101,8 @@ class PolicyEntryCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             entry.policyTitle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,

@@ -59,7 +59,7 @@ class PolicyAcknowledgementLog {
       summary: json['summary'] as String,
       status: status,
       isAcknowledged: json['isAcknowledged'] as bool? ?? false,
-      timestamp: DateTime.parse(json['timestamp'] as String),
+      timestamp: DateTime.parse(json['timestamp'] as String).toLocal(),
       notes: json['notes'] as String? ?? '',
     );
   }
