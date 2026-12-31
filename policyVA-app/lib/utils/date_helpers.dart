@@ -47,3 +47,15 @@ String formatDueLabel(
   if (diff == 1) return 'Due tomorrow';
   return 'Due in $diff days';
 }
+
+/// Formats a date like "Mon, 14 Dec".
+String formatShortDueDate(DateTime date) {
+  const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+  final weekday = weekdays[date.weekday - 1];
+  final month = months[date.month - 1];
+  return '$weekday, ${date.day} $month';
+}

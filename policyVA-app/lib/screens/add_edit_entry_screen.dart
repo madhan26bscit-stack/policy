@@ -58,7 +58,8 @@ class _AddEditEntryScreenState extends State<AddEditEntryScreen> {
     _summaryController = TextEditingController(text: existing?.summary ?? '');
     _notesController = TextEditingController(text: existing?.notes ?? '');
     _selectedDepartment = existing?.department;
-    _dueDate = existing?.timestamp ?? DateTime.now();
+    _dueDate = existing?.timestamp ??
+        startOfDay(DateTime.now()).add(const Duration(days: 1));
   }
 
   @override
@@ -73,10 +74,11 @@ class _AddEditEntryScreenState extends State<AddEditEntryScreen> {
 
   Future<void> _pickDueDate() async {
     final now = DateTime.now();
+    final today = startOfDay(now);
     final picked = await showDatePicker(
       context: context,
-      initialDate: _dueDate ?? now,
-      firstDate: DateTime(now.year - 2),
+      initialDate: _dueDate ?? today.add(const Duration(days: 1)),
+      firstDate: _isEditMode ? DateTime(now.year - 2) : today,
       lastDate: DateTime(now.year + 5),
     );
     if (picked != null) {
@@ -245,7 +247,7 @@ class _AddEditEntryScreenState extends State<AddEditEntryScreen> {
                         Text(
                           _dueDate == null
                               ? 'Select date'
-                              : '${_dueDate!.year}-${_dueDate!.month.toString().padLeft(2, '0')}-${_dueDate!.day.toString().padLeft(2, '0')}',
+                              : formatShortDueDate(_dueDate!),
                         ),
                         const Icon(Icons.calendar_today_outlined, size: 18),
                       ],
